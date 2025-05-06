@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, use } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,9 +24,12 @@ import { InningsComparison } from "@/components/match/innings-comparison"
 import { PlayerHoverCard } from "@/components/match/player-hover-card"
 import { MatchInsightsCard } from "@/components/match/match-insights-card"
 import { BatterBowlerHistory } from "@/components/match/batter-bowler-history"
+import { useParams } from "next/navigation"
 
-export default function MatchDetailsPage({ params }: { params: { id: string } }) {
-  const matchId = params.id
+export default function MatchDetailsPage() {
+const params = useParams()
+  const matchId = params?.id as string
+
   const { isAdmin } = useAuth()
   const [matchData, setMatchData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -653,7 +656,7 @@ export default function MatchDetailsPage({ params }: { params: { id: string } })
               ) : (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-medium mb-3">{matchData.team1.name} Innings</h3>
+                    <h3 className="text-lg font-medium mb-3">{matchData.team1?.name} Innings</h3>
                     <div className="overflow-x-auto">
                       <table className="w-full">
                         <thead>
@@ -713,8 +716,8 @@ export default function MatchDetailsPage({ params }: { params: { id: string } })
                             <td colSpan={2} className="py-2 px-2 font-medium">
                               Total
                             </td>
-                            <td className="py-2 px-2 text-right font-medium">{matchData.team1.score}</td>
-                            <td className="py-2 px-2 text-right">({matchData.team1.overs} ov)</td>
+                            <td className="py-2 px-2 text-right font-medium">{matchData.team1?.score}</td>
+                            <td className="py-2 px-2 text-right">({matchData.team1?.overs} ov)</td>
                             <td className="py-2 px-2 text-right">28</td>
                             <td className="py-2 px-2 text-right">7</td>
                             <td className="py-2 px-2 text-right">7.50</td>
@@ -841,8 +844,8 @@ export default function MatchDetailsPage({ params }: { params: { id: string } })
             <div className="space-y-6">
               <MatchInsightsCard
                 matchId={matchId}
-                team1={matchData.team1.name}
-                team2={matchData.team2.name}
+                team1={matchData.team1?.name}
+                team2={matchData.team2?.name}
                 venue={matchData.venue || "MCG"}
               />
 
@@ -857,7 +860,7 @@ export default function MatchDetailsPage({ params }: { params: { id: string } })
 
         {/* Partnerships Tab */}
         <TabsContent value="partnerships">
-          <PartnershipsChart teamName={matchData.team1.name} partnerships={partnerships} />
+          <PartnershipsChart teamName={matchData.team1?.name} partnerships={partnerships} />
         </TabsContent>
 
         {/* Wagon Wheel Tab */}

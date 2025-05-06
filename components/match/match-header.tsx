@@ -41,7 +41,7 @@ export function MatchHeader({ match, isSticky = false, className }: MatchHeaderP
   // Check if match is in favorites on component mount
   useEffect(() => {
     const favorites = JSON.parse(localStorage.getItem("favoriteMatches") || "[]")
-    setIsFavorite(favorites.includes(match.id.toString()))
+    setIsFavorite(favorites.includes(match.id?.toString()))
   }, [match.id])
 
   const toggleFavorite = () => {
@@ -186,21 +186,21 @@ export function MatchHeader({ match, isSticky = false, className }: MatchHeaderP
           <div className="grid grid-cols-7 items-center gap-2">
             <div className="col-span-3 flex flex-col items-center sm:items-end">
               <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md mb-2">
-                {match.team1.logo ? (
+                {match.team1?.logo ? (
                   <img
                     src={match.team1.logo || "/placeholder.svg"}
                     alt={`${match.team1.name} logo`}
                     className="w-12 h-12 object-contain"
                   />
                 ) : (
-                  <span className="text-xl font-bold text-cricket-green-800">{match.team1.code}</span>
+                  <span className="text-xl font-bold text-cricket-green-800">{match.team1?.code}</span>
                 )}
               </div>
-              <h2 className="text-lg font-semibold text-center sm:text-right">{match.team1.name}</h2>
-              {match.team1.score && (
+              <h2 className="text-lg font-semibold text-center sm:text-right">{match.team1?.name}</h2>
+              {match.team1?.score && (
                 <div className="text-center sm:text-right">
-                  <span className="text-xl font-bold">{match.team1.score}</span>
-                  {match.team1.overs && <span className="text-sm ml-1">({match.team1.overs})</span>}
+                  <span className="text-xl font-bold">{match.team1?.score}</span>
+                  {match.team1.overs && <span className="text-sm ml-1">({match.team1?.overs})</span>}
                 </div>
               )}
             </div>
@@ -211,21 +211,21 @@ export function MatchHeader({ match, isSticky = false, className }: MatchHeaderP
 
             <div className="col-span-3 flex flex-col items-center sm:items-start">
               <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md mb-2">
-                {match.team2.logo ? (
+                {match.team2?.logo ? (
                   <img
-                    src={match.team2.logo || "/placeholder.svg"}
-                    alt={`${match.team2.name} logo`}
+                    src={match.team2?.logo || "/placeholder.svg"}
+                    alt={`${match.team2?.name} logo`}
                     className="w-12 h-12 object-contain"
                   />
                 ) : (
-                  <span className="text-xl font-bold text-cricket-green-800">{match.team2.code}</span>
+                  <span className="text-xl font-bold text-cricket-green-800">{match.team2?.code}</span>
                 )}
               </div>
-              <h2 className="text-lg font-semibold text-center sm:text-left">{match.team2.name}</h2>
-              {match.team2.score && (
+              <h2 className="text-lg font-semibold text-center sm:text-left">{match.team2?.name}</h2>
+              {match.team2?.score && (
                 <div className="text-center sm:text-left">
-                  <span className="text-xl font-bold">{match.team2.score}</span>
-                  {match.team2.overs && <span className="text-sm ml-1">({match.team2.overs})</span>}
+                  <span className="text-xl font-bold">{match.team2?.score}</span>
+                  {match.team2?.overs && <span className="text-sm ml-1">({match.team2?.overs})</span>}
                 </div>
               )}
             </div>
