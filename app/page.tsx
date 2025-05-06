@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -5,45 +7,96 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ArrowRight, Calendar, Clock, MapPin, Trophy } from "lucide-react"
 import { MatchPredictions } from "@/components/home/match-predictions"
+import { useEffect, useState } from "react"
+import { fetchData } from "@/services/apiService"
+import { MatchCard } from "@/components/match/match-card"
+
+type TeamInfo = {
+  shortName: string
+  fullName: string
+  score: string
+}
+
+type Match = {
+  id: string
+  date: string
+  overs: string
+  teamA: TeamInfo
+  teamB: TeamInfo
+  battingSummary: string
+  bowlingSummary: string
+  location: string
+  tournament: string
+}
 
 export default function Home() {
   // Mock data for match predictions
-  const upcomingMatches = [
-    {
-      id: "mi-vs-csk",
-      team1: {
-        name: "Mumbai Indians",
-        code: "MI",
-        logo: "/placeholder.svg?height=100&width=100",
-      },
-      team2: {
-        name: "Chennai Super Kings",
-        code: "CSK",
-        logo: "/placeholder.svg?height=100&width=100",
-      },
-      date: "April 18, 2025",
-      time: "19:30 IST",
-      venue: "Wankhede Stadium, Mumbai",
-      tournament: "IPL 2025",
-    },
-    {
-      id: "rcb-vs-dc",
-      team1: {
-        name: "Royal Challengers Bangalore",
-        code: "RCB",
-        logo: "/placeholder.svg?height=100&width=100",
-      },
-      team2: {
-        name: "Delhi Capitals",
-        code: "DC",
-        logo: "/placeholder.svg?height=100&width=100",
-      },
-      date: "April 21, 2025",
-      time: "15:30 IST",
-      venue: "M. Chinnaswamy Stadium, Bangalore",
-      tournament: "IPL 2025",
-    },
-  ]
+  // const upcomingMatches = [
+  //   {
+  //     id: "mi-vs-csk",
+  //     team1: {
+  //       name: "Mumbai Indians",
+  //       code: "MI",
+  //       logo: "/placeholder.svg?height=100&width=100",
+  //     },
+  //     team2: {
+  //       name: "Chennai Super Kings",
+  //       code: "CSK",
+  //       logo: "/placeholder.svg?height=100&width=100",
+  //     },
+  //     date: "April 18, 2025",
+  //     time: "19:30 IST",
+  //     venue: "Wankhede Stadium, Mumbai",
+  //     tournament: "IPL 2025",
+  //   },
+  //   {
+  //     id: "rcb-vs-dc",
+  //     team1: {
+  //       name: "Royal Challengers Bangalore",
+  //       code: "RCB",
+  //       logo: "/placeholder.svg?height=100&width=100",
+  //     },
+  //     team2: {
+  //       name: "Delhi Capitals",
+  //       code: "DC",
+  //       logo: "/placeholder.svg?height=100&width=100",
+  //     },
+  //     date: "April 21, 2025",
+  //     time: "15:30 IST",
+  //     venue: "M. Chinnaswamy Stadium, Bangalore",
+  //     tournament: "IPL 2025",
+  //   },
+  // ];
+
+  const [matches, setMatches] = useState<Match[]>([])
+  const [loading, setLoading] = useState(true)
+  const [matchStatus, setMatchStatus] = useState("live") // Default to live matches
+
+  const getMatches = async (match_status: string) => {
+      try {
+        const response = await fetchData(`/matches/list/status?status=${match_status}`);
+        console.log("Live matches response:", response);
+
+        if (!response.error) {
+          setMatches(response.data) // assuming response = { matches: [...] }
+        } else {
+          console.error("Error fetching live matches:", response.message)
+        }
+      } catch (err) {
+        console.error("Failed to load live matches", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+  useEffect(() => {
+    getMatches(matchStatus)
+  }, []);
+
+  useEffect(() => {
+    console.log("Matches state updated:", matchStatus);
+    getMatches(matchStatus);
+  }, [matchStatus]);
 
   return (
     <div className="container py-6 space-y-8">
@@ -56,390 +109,112 @@ export default function Home() {
           </Link>
         </div>
 
+
         <Tabs defaultValue="live" className="w-full">
           <TabsList className="mb-4">
-            <TabsTrigger value="live" className="relative">
-              Live
-              <Badge className="ml-2 bg-red-500 text-white">2</Badge>
+            <TabsTrigger value="live" onClick={() => setMatchStatus("live")}>
+              Live <Badge className="ml-2 bg-red-500 text-white">2</Badge>
             </TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-            <TabsTrigger value="recent">Recent</TabsTrigger>
+            <TabsTrigger value="upcoming" onClick={() => setMatchStatus("upcoming")}>Upcoming</TabsTrigger>
+            <TabsTrigger value="completed" onClick={() => setMatchStatus("completed")}>Recent</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="live" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Live Match Card 1 - Now fully clickable */}
-              <Link href="/matches/1" className="block">
-                <Card className="card-hover overflow-hidden h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-cricket-green-800 to-cricket-green-900 p-4">
-                    <Badge className="w-fit bg-red-500 text-white animate-pulse">LIVE</Badge>
+          {["live", "upcoming", "completed"].map((status) => (
+            <TabsContent key={status} value={status} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {matches
+                  .filter((match: any) => match.status === status)
+                  .map((match: any) => (
+                    <Link key={match.id} href={`/matches/${match.id}`} className="block">
+            <Card className="card-hover h-full overflow-hidden transition-all">
+                <CardHeader
+                    className={`p-4 ${match.status === "live"
+                            ? "bg-gradient-to-r from-cricket-green-800 to-cricket-green-900"
+                            : "bg-gradient-to-r from-slate-800 to-slate-900"
+                        }`}
+                >
+                    <Badge
+                        className={`w-fit ${match.status === "live"
+                                ? "bg-red-500 text-white animate-pulse"
+                                : "bg-gray-500"
+                            }`}
+                    >
+                        {match.status === "live" ? "LIVE" : "Completed"}
+                    </Badge>
+
                     <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">Today</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">32.4 Overs</span>
-                      </div>
+                        <div className="flex items-center gap-2">
+                            <Calendar size={16} />
+                            <span className="text-xs">{match.date}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Clock size={16} />
+                            <span className="text-xs">
+                                {match.team1?.overs || match.team2?.overs || match.stage || "--"}{" "}
+                                Overs
+                            </span>
+                        </div>
                     </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
+                </CardHeader>
+
+                <CardContent className="p-4">
                     <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">IND</span>
-                          </div>
-                          <span className="font-medium">India</span>
+                        {[match.team1, match.team2].map((team, index) => (
+                            <div
+                                className="flex justify-between items-center"
+                                key={team?.code || index}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+                                        <span className="font-bold">{team?.code}</span>
+                                    </div>
+                                    <span className="font-medium">{team?.name}</span>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <span
+                                        className={`text-xl font-bold ${index === 1 && match.status === "live"
+                                                ? "neon-green-glow animate-score-update"
+                                                : ""
+                                            }`}
+                                    >
+                                        {team?.score || (match.status === "live" ? "Yet to bat" : "--")}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+
+                        <div className="text-sm text-muted-foreground">
+                            <p>{match.battingSummary || "de Kock 47(39), Markram 31(26)"}</p>
+                            <p>{match.bowlingSummary || "Archer 1/23, Woakes 1/18"}</p>
                         </div>
 
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold neon-green-glow animate-score-update">245/6</span>
+                        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                            <div className="flex items-center gap-1">
+                                <MapPin size={14} />
+                                <span>{match.venue}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <Trophy size={14} />
+                                <span>{match.tournament}</span>
+                            </div>
                         </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">AUS</span>
-                          </div>
-                          <span className="font-medium">Australia</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">Yet to bat</span>
-                        </div>
-                      </div>
-
-                      <div className="text-sm text-muted-foreground">
-                        <p>Kohli 86(72), Rahul 42(38)</p>
-                        <p>Cummins 3/42, Starc 2/51</p>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>Melbourne Cricket Ground</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>ODI Series</span>
-                        </div>
-                      </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </Link>
-
-              {/* Live Match Card 2 - Now fully clickable */}
-              <Link href="/matches/2" className="block">
-                <Card className="card-hover overflow-hidden h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-cricket-green-800 to-cricket-green-900 p-4">
-                    <Badge className="w-fit bg-red-500 text-white animate-pulse">LIVE</Badge>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">Today</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">18.2 Overs</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">ENG</span>
-                          </div>
-                          <span className="font-medium">England</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">187/4</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">SA</span>
-                          </div>
-                          <span className="font-medium">South Africa</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold neon-green-glow animate-score-update">92/2</span>
-                        </div>
-                      </div>
-
-                      <div className="text-sm text-muted-foreground">
-                        <p>de Kock 47(39), Markram 31(26)</p>
-                        <p>Archer 1/23, Woakes 1/18</p>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>The Oval, London</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>T20 Series</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="upcoming" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Upcoming Match Card - Now fully clickable */}
-              <Link href="/matches/3" className="block">
-                <Card className="card-hover h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
-                    <Badge className="w-fit">Tomorrow</Badge>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">Mar 19, 2025</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">14:30 IST</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">PAK</span>
-                          </div>
-                          <span className="font-medium">Pakistan</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">NZ</span>
-                          </div>
-                          <span className="font-medium">New Zealand</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>Gaddafi Stadium, Lahore</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>Test Series</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-
-              {/* Upcoming Match Card 2 - Now fully clickable */}
-              <Link href="/matches/4" className="block">
-                <Card className="card-hover h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
-                    <Badge className="w-fit">This Week</Badge>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">Mar 21, 2025</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">19:00 IST</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">MI</span>
-                          </div>
-                          <span className="font-medium">Mumbai Indians</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">CSK</span>
-                          </div>
-                          <span className="font-medium">Chennai Super Kings</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>Wankhede Stadium, Mumbai</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>IPL 2025</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="recent" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Recent Match Card - Now fully clickable */}
-              <Link href="/matches/5" className="block">
-                <Card className="card-hover h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
-                    <Badge className="w-fit bg-gray-500">Completed</Badge>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">Yesterday</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">Final</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">WI</span>
-                          </div>
-                          <span className="font-medium">West Indies</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">302/8</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">SL</span>
-                          </div>
-                          <span className="font-medium">Sri Lanka</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">289/10</span>
-                        </div>
-                      </div>
-
-                      <div className="text-sm text-muted-foreground">
-                        <p>West Indies won by 13 runs</p>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>Kensington Oval, Barbados</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>ODI Series</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-
-              {/* Recent Match Card 2 - Now fully clickable */}
-              <Link href="/matches/6" className="block">
-                <Card className="card-hover h-full transition-all">
-                  <CardHeader className="bg-gradient-to-r from-slate-800 to-slate-900 p-4">
-                    <Badge className="w-fit bg-gray-500">Completed</Badge>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        <span className="text-xs">2 days ago</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock size={16} />
-                        <span className="text-xs">Final</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">RCB</span>
-                          </div>
-                          <span className="font-medium">Royal Challengers</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">203/6</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
-                            <span className="font-bold">RR</span>
-                          </div>
-                          <span className="font-medium">Rajasthan Royals</span>
-                        </div>
-
-                        <div className="flex items-center">
-                          <span className="text-xl font-bold">204/4</span>
-                        </div>
-                      </div>
-
-                      <div className="text-sm text-muted-foreground">
-                        <p>Rajasthan Royals won by 6 wickets</p>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} />
-                          <span>M. Chinnaswamy Stadium, Bangalore</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Trophy size={14} />
-                          <span>IPL 2025</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            </div>
-          </TabsContent>
+                </CardContent>
+            </Card>
+        </Link>
+                  ))}
+              </div>
+            </TabsContent>
+          ))}
         </Tabs>
+
       </section>
 
       {/* NEW SECTION: Match Predictions Engagement Block */}
-      <section className="space-y-4">
+      {/* <section className="space-y-4">
         <MatchPredictions matches={upcomingMatches} />
-      </section>
+      </section> */}
 
       {/* Cricket News Section */}
       <section className="space-y-4">
