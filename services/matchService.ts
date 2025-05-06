@@ -126,3 +126,15 @@ export const deleteMatch = async (id: string | number) => {
     throw error
   }
 }
+
+// Fetch scorecard for a match by ID
+export const fetchScorecardByMatchId = async (id: string | number) => {
+  try {
+    const scorecard = await fetchData(`/matches/${id}/scorecard`)
+    return scorecard
+  } catch (error) {
+    console.error(`Error fetching scorecard for match with ID ${id}:`, error)
+    // Optionally return null or dummy data as fallback
+    return null
+  }
+}

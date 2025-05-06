@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ArrowLeft, Play } from "lucide-react"
 import { useAuth } from "@/components/auth-provider"
-import { fetchMatchById, updateMatch } from "@/services/matchService"
+import { fetchMatchById, fetchScorecardByMatchId, updateMatch } from "@/services/matchService"
 import { LoaderPage } from "@/components/ui/loader"
 import { FullscreenButton } from "@/components/match/fullscreen-button"
 import { MatchHeader } from "@/components/match/match-header"
@@ -24,7 +24,9 @@ import { InningsComparison } from "@/components/match/innings-comparison"
 import { PlayerHoverCard } from "@/components/match/player-hover-card"
 import { MatchInsightsCard } from "@/components/match/match-insights-card"
 import { BatterBowlerHistory } from "@/components/match/batter-bowler-history"
+import { MatchScorecard } from "@/components/match/match-scorecard"
 import { useParams } from "next/navigation"
+import { MatchCommentory } from "@/components/match/match-commentory"
 
 export default function MatchDetailsPage() {
 const params = useParams()
@@ -544,6 +546,26 @@ const params = useParams()
     }
   }
 
+  useEffect(() => {
+    const fetchScorecard = async () => {
+      if (!matchId) return
+      try {
+        // Assuming you have a service function like fetchScorecardByMatchId
+        const scorecard_respose = await fetchScorecardByMatchId(matchId);
+
+        console.log("Scorecard response:", scorecard_respose);
+
+        setMatchData((prev: any) => ({
+          ...prev,
+          scorecard: scorecard_respose.data,
+        }))
+      } catch (err) {
+        console.error("Error fetching scorecard:", err)
+      }
+    }
+    fetchScorecard()
+  }, [matchId])
+
   const filteredCommentary = commentary.filter((item) => {
     if (commentaryFilter === "all") return true
     if (commentaryFilter === "boundaries" && item.ballType === "boundary") return true
@@ -647,215 +669,12 @@ const params = useParams()
 
         {/* Scorecard Tab */}
         <TabsContent value="scorecard">
-          <Card className="shadow-md">
-            <CardContent className="p-6">
-              {matchData.status === "Scheduled" ? (
-                <div className="text-center p-4">
-                  <p className="text-muted-foreground">Scorecard will be available once the match starts</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="text-lg font-medium mb-3">{matchData.team1?.name} Innings</h3>
-                    <div className="overflow-x-auto">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="text-left py-2 px-2">Batter</th>
-                            <th className="text-left py-2 px-2">Dismissal</th>
-                            <th className="text-right py-2 px-2">Runs</th>
-                            <th className="text-right py-2 px-2">Balls</th>
-                            <th className="text-right py-2 px-2">4s</th>
-                            <th className="text-right py-2 px-2">6s</th>
-                            <th className="text-right py-2 px-2">SR</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                          <tr className="hover:bg-muted/50 transition-colors">
-                            <td className="py-2 px-2 font-medium">
-                              <PlayerHoverCard playerId="rohit-sharma" playerName="Rohit Sharma">
-                                Rohit Sharma
-                              </PlayerHoverCard>
-                            </td>
-                            <td className="py-2 px-2 text-sm">c Smith b Cummins</td>
-                            <td className="py-2 px-2 text-right">45</td>
-                            <td className="py-2 px-2 text-right">52</td>
-                            <td className="py-2 px-2 text-right">6</td>
-                            <td className="py-2 px-2 text-right">1</td>
-                            <td className="py-2 px-2 text-right">86.54</td>
-                          </tr>
-                          <tr className="hover:bg-muted/50 transition-colors">
-                            <td className="py-2 px-2 font-medium">
-                              <PlayerHoverCard playerId="virat-kohli" playerName="Virat Kohli">
-                                Virat Kohli
-                              </PlayerHoverCard>
-                            </td>
-                            <td className="py-2 px-2 text-sm">Not Out</td>
-                            <td className="py-2 px-2 text-right">86</td>
-                            <td className="py-2 px-2 text-right">72</td>
-                            <td className="py-2 px-2 text-right">8</td>
-                            <td className="py-2 px-2 text-right">3</td>
-                            <td className="py-2 px-2 text-right">119.44</td>
-                          </tr>
-                          <tr className="hover:bg-muted/50 transition-colors">
-                            <td className="py-2 px-2 font-medium">
-                              <PlayerHoverCard playerId="kl-rahul" playerName="KL Rahul">
-                                KL Rahul
-                              </PlayerHoverCard>
-                            </td>
-                            <td className="py-2 px-2 text-sm">Not Out</td>
-                            <td className="py-2 px-2 text-right">42</td>
-                            <td className="py-2 px-2 text-right">38</td>
-                            <td className="py-2 px-2 text-right">5</td>
-                            <td className="py-2 px-2 text-right">1</td>
-                            <td className="py-2 px-2 text-right">110.53</td>
-                          </tr>
-                        </tbody>
-                        <tfoot>
-                          <tr className="border-t bg-muted/30">
-                            <td colSpan={2} className="py-2 px-2 font-medium">
-                              Total
-                            </td>
-                            <td className="py-2 px-2 text-right font-medium">{matchData.team1?.score}</td>
-                            <td className="py-2 px-2 text-right">({matchData.team1?.overs} ov)</td>
-                            <td className="py-2 px-2 text-right">28</td>
-                            <td className="py-2 px-2 text-right">7</td>
-                            <td className="py-2 px-2 text-right">7.50</td>
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>
-                  </div>
-
-                  {matchData.status === "Completed" && (
-                    <div>
-                      <h3 className="text-lg font-medium mb-3">{matchData.team2.name} Innings</h3>
-                      <div className="overflow-x-auto">
-                        <table className="w-full">
-                          <thead>
-                            <tr className="border-b">
-                              <th className="text-left py-2 px-2">Batter</th>
-                              <th className="text-left py-2 px-2">Dismissal</th>
-                              <th className="text-right py-2 px-2">Runs</th>
-                              <th className="text-right py-2 px-2">Balls</th>
-                              <th className="text-right py-2 px-2">4s</th>
-                              <th className="text-right py-2 px-2">6s</th>
-                              <th className="text-right py-2 px-2">SR</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y">
-                            <tr className="hover:bg-muted/50 transition-colors">
-                              <td className="py-2 px-2 font-medium">
-                                <PlayerHoverCard playerId="david-warner" playerName="David Warner">
-                                  David Warner
-                                </PlayerHoverCard>
-                              </td>
-                              <td className="py-2 px-2 text-sm">b Bumrah</td>
-                              <td className="py-2 px-2 text-right">32</td>
-                              <td className="py-2 px-2 text-right">40</td>
-                              <td className="py-2 px-2 text-right">4</td>
-                              <td className="py-2 px-2 text-right">1</td>
-                              <td className="py-2 px-2 text-right">80.00</td>
-                            </tr>
-                            <tr className="hover:bg-muted/50 transition-colors">
-                              <td className="py-2 px-2 font-medium">
-                                <PlayerHoverCard playerId="steve-smith" playerName="Steve Smith">
-                                  Steve Smith
-                                </PlayerHoverCard>
-                              </td>
-                              <td className="py-2 px-2 text-sm">c Rahul b Jadeja</td>
-                              <td className="py-2 px-2 text-right">78</td>
-                              <td className="py-2 px-2 text-right">84</td>
-                              <td className="py-2 px-2 text-right">7</td>
-                              <td className="py-2 px-2 text-right">2</td>
-                              <td className="py-2 px-2 text-right">92.86</td>
-                            </tr>
-                          </tbody>
-                          <tfoot>
-                            <tr className="border-t bg-muted/30">
-                              <td colSpan={2} className="py-2 px-2 font-medium">
-                                Total
-                              </td>
-                              <td className="py-2 px-2 text-right font-medium">{matchData.team2.score}</td>
-                              <td className="py-2 px-2 text-right">({matchData.team2.overs} ov)</td>
-                              <td className="py-2 px-2 text-right">22</td>
-                              <td className="py-2 px-2 text-right">4</td>
-                              <td className="py-2 px-2 text-right">4.55</td>
-                            </tr>
-                          </tfoot>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <MatchScorecard matchData={matchData.scorecard}></MatchScorecard>
         </TabsContent>
 
         {/* Commentary Tab */}
         <TabsContent value="commentary">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2">
-              <Card className="shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-medium">Live Commentary</h3>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">Filter:</span>
-                      <select
-                        value={commentaryFilter}
-                        onChange={(e) => setCommentaryFilter(e.target.value)}
-                        className="text-sm border rounded p-1 bg-background"
-                      >
-                        <option value="all">All</option>
-                        <option value="boundaries">Boundaries</option>
-                        <option value="wickets">Wickets</option>
-                        <option value="extras">Extras</option>
-                        <option value="reviews">Reviews</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {matchData.status === "Scheduled" ? (
-                    <div className="text-center p-4">
-                      <p className="text-muted-foreground">Commentary will be available once the match starts</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      {filteredCommentary.map((item, index) => (
-                        <CommentaryItem
-                          key={index}
-                          over={item.over}
-                          bowler={item.bowler}
-                          batter={item.batter}
-                          text={item.text}
-                          isHighlight={item.isHighlight}
-                          ballType={item.ballType as any}
-                          isNew={item.isNew}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="space-y-6">
-              <MatchInsightsCard
-                matchId={matchId}
-                team1={matchData.team1?.name}
-                team2={matchData.team2?.name}
-                venue={matchData.venue || "MCG"}
-              />
-
-              <BatterBowlerHistory
-                batter={batterBowlerData.batter}
-                bowler={batterBowlerData.bowler}
-                history={batterBowlerData.history}
-              />
-            </div>
-          </div>
+          <MatchCommentory></MatchCommentory>
         </TabsContent>
 
         {/* Partnerships Tab */}
