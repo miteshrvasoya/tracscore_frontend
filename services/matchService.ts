@@ -95,9 +95,9 @@ export const createMatch = async (matchData: Omit<Match, "id">) => {
 }
 
 // Update a match (score, status, etc.)
-export const updateMatch = async (id: string | number, updateData: Partial<Match>) => {
+export const updateMatch = async (id: string | number, matchUpdate: Partial<Match>) => {
   try {
-    const result = await updateData(`/matches/${id}`, updateData)
+    const result = await updateData(`/matches/${id}`, matchUpdate)
     return result
   } catch (error) {
     console.error(`Error updating match with ID ${id}:`, error)
@@ -136,5 +136,123 @@ export const fetchScorecardByMatchId = async (id: string | number) => {
     console.error(`Error fetching scorecard for match with ID ${id}:`, error)
     // Optionally return null or dummy data as fallback
     return null
+  }
+}
+export const fetchCommentaryByMatchId = async (id: string | number) => {
+  try {
+    const commentary = await fetchData(`/matches/${id}/commentary`)
+    return commentary
+  } catch (error) {
+    console.error(`Error fetching commentary for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchPartnershipsByMatchId = async (id: string | number) => {
+  try {
+    const partnerships = await fetchData(`/matches/${id}/partnerships`)
+    return partnerships
+  } catch (error) {
+    console.error(`Error fetching partnerships for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchWagonWheelByMatchId = async (id: string | number) => {
+  try {
+    const wagonWheel = await fetchData(`/matches/${id}/wagon-wheel`)
+    return wagonWheel
+  } catch (error) {
+    console.error(`Error fetching wagon wheel for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchTimelineByMatchId = async (id: string | number) => {
+  try {
+    const timeline = await fetchData(`/matches/${id}/timeline`)
+    return timeline
+  } catch (error) {
+    console.error(`Error fetching timeline for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchHighlightsByMatchId = async (id: string | number) => {
+  try {
+    const highlights = await fetchData(`/matches/${id}/highlights`)
+    return highlights
+  } catch (error) {
+    console.error(`Error fetching highlights for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchPerformersByMatchId = async (id: string | number) => {
+  try {
+    const performers = await fetchData(`/matches/${id}/performers`)
+    return performers
+  } catch (error) {
+    console.error(`Error fetching performers for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchInsightsByMatchId = async (id: string | number) => {
+  try {
+    const insights = await fetchData(`/matches/${id}/insights`)
+    return insights
+  } catch (error) {
+    console.error(`Error fetching insights for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchComparisonByMatchId = async (id: string | number) => {
+  try {
+    const comparison = await fetchData(`/matches/${id}/comparison`)
+    return comparison
+  } catch (error) {
+    console.error(`Error fetching comparison for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchPollsByMatchId = async (id: string | number) => {
+  try {
+    const polls = await fetchData(`/matches/${id}/polls`)
+    return polls
+  } catch (error) {
+    console.error(`Error fetching polls for match with ID ${id}:`, error)
+    return null
+  }
+}
+
+export const fetchFantasyPointsByMatchId = async (id: string | number) => {
+  try {
+    const fantasyPoints = await fetchData(`/matches/${id}/fantasy-points`)
+    return fantasyPoints
+  } catch (error) {
+    console.error(`Error fetching fantasy points for match with ID ${id}:`, error)
+    return null
+  }
+}
+// Generic PUT/PATCH request for updating data
+async function updateData<T = any>(url: string, data: Partial<T>) {
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+    if (!response.ok) {
+      throw new Error(`Failed to update data at ${url}: ${response.statusText}`)
+    }
+    return await response.json()
+  } catch (error) {
+    console.error("updateData error:", error)
+    throw error
   }
 }
