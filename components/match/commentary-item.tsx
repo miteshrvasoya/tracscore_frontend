@@ -26,7 +26,7 @@ export function CommentaryItem({
   className,
 }: CommentaryItemProps) {
   const getBallIcon = () => {
-    switch (ballType) {
+    switch (ballType.toLocaleLowerCase()) {
       case "boundary":
         return <Zap className="h-4 w-4 text-blue-500" />
       case "wicket":
@@ -43,7 +43,7 @@ export function CommentaryItem({
   }
 
   const getBorderColor = () => {
-    switch (ballType) {
+    switch (ballType.toLocaleLowerCase()) {
       case "boundary":
         return "border-blue-500"
       case "wicket":
@@ -60,7 +60,7 @@ export function CommentaryItem({
   }
 
   const getBackgroundColor = () => {
-    switch (ballType) {
+    switch (ballType.toLocaleLowerCase()) {
       case "boundary":
         return "bg-blue-500/5"
       case "wicket":

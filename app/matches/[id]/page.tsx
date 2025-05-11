@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, use } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -119,8 +119,16 @@ export default function MatchDetailsPage() {
       setTabLoading(true)
       try {
         const tabKey = activeTab as TabKey
-        const res = await TAB_APIS[tabKey](matchId)
-        if (!ignore) setTabData((prev: any) => ({ ...prev, [activeTab]: res?.data || res }))
+        const res = await TAB_APIS[tabKey](matchId);
+
+        console.log("res: ", res);
+
+        if (!res || res?.error === true) {
+          setTabData((prev: any) => ({ ...prev, [activeTab]: null }));
+          ignore = true;
+        }
+
+        if (!ignore) setTabData((prev: any) => ({ ...prev, [activeTab]: res?.data }))
       } catch (e) {
         if (!ignore) setTabData((prev: any) => ({ ...prev, [activeTab]: null }))
       } finally {
@@ -255,7 +263,9 @@ export default function MatchDetailsPage() {
           {tabLoading && activeTab === "partnerships" ? (
             <LoaderPage text="Loading partnerships..." />
           ) : (
-            <PartnershipsChart teamName={matchData.team1?.name} partnerships={tabData.partnerships} />
+            <PartnershipsChart
+              partnershipsData={{ [matchData.team1?.id]: tabData.partnerships }}
+            />
           )}
         </TabsContent>
         <TabsContent value="wagon-wheel">

@@ -1,7 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Line } from "react-chartjs-2"
+import { Chart, Line } from "react-chartjs-2"
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -29,19 +30,60 @@ interface Partnership {
 }
 
 interface PartnershipChartProps {
-  teamName: string
-  partnerships: Partnership[]
+  partnershipsData: any
   className?: string
 }
 
-export function PartnershipsChart({ teamName, partnerships, className }: PartnershipChartProps) {
+export function PartnershipsChart({ partnershipsData, className }: PartnershipChartProps) {
+  const teamOptions = Object.keys(partnershipsData["1"]).map((teamId) => ({
+    id: teamId,
+    name: partnershipsData["1"][teamId].teamDetails.name,
+  }))
+
+  const [selectedTeamId, setSelectedTeamId] = useState<string>(teamOptions[0]?.id || "")
+
+  const handleTeamChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedTeamId(event.target.value)
+  }
+
+  const teamData = partnershipsData["1"][selectedTeamId]
+
+  if (!teamData) {
+    return (
+      <Card className={cn("shadow-md", className)}>
+        <CardHeader>
+          <CardTitle>Select a Team</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <select
+            value={selectedTeamId}
+            onChange={handleTeamChange}
+            className="border rounded px-2 py-1"
+          >
+            <option value="" disabled>
+              Select a team
+            </option>
+            {teamOptions.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+          {!selectedTeamId && <p className="mt-4">Please select a team to view partnerships.</p>}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  const { teamDetails, partnerships } = teamData
+
   // Extract data for chart
-  const labels = partnerships.map((p, i) => `${i + 1}${getOrdinalSuffix(i + 1)} wicket`)
-  const runsData = partnerships.map((p) => p.runs)
-  const ballsData = partnerships.map((p) => p.balls)
+  const labels = partnerships.map((id: any, i: any) => `${i + 1}${getOrdinalSuffix(i + 1)} wicket`)
+  const runsData = partnerships.map((p: any) => p.runs)
+  const ballsData = partnerships.map((p: any) => p.balls)
 
   // Calculate cumulative runs
-  const cumulativeRuns = runsData.reduce((acc, runs, i) => {
+  const cumulativeRuns = runsData.reduce((acc: any, runs: any, i: any) => {
     if (i === 0) return [runs]
     return [...acc, acc[i - 1] + runs]
   }, [] as number[])
@@ -112,11 +154,28 @@ export function PartnershipsChart({ teamName, partnerships, className }: Partner
   return (
     <Card className={cn("shadow-md", className)}>
       <CardHeader>
-        <CardTitle>{teamName} Partnerships</CardTitle>
+        <CardTitle>
+          <select
+            value={selectedTeamId}
+            onChange={handleTeamChange}
+            className="border rounded px-2 py-1 mr-2"
+          >
+            <option value="" disabled>
+              Select a team
+            </option>
+            {teamOptions.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+          <img src={teamDetails.logo} alt={teamDetails.name} className="inline-block h-6 w-6 mr-2" />
+          {teamDetails.name} Partnerships
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-80">
-          <Line data={data} options={options} />
+          <Chart type="bar" data={data} options={options} />
         </div>
         <div className="mt-6 space-y-4">
           <h3 className="font-medium text-lg">Partnership Details</h3>
@@ -133,7 +192,7 @@ export function PartnershipsChart({ teamName, partnerships, className }: Partner
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {partnerships.map((partnership, index) => (
+                {partnerships.map((partnership: any, index: number) => (
                   <tr key={index} className="hover:bg-muted/50 transition-colors">
                     <td className="py-2 px-2">
                       {index + 1}

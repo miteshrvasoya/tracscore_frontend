@@ -2,8 +2,8 @@ import { TabsContent } from "@radix-ui/react-tabs";
 import { Card, CardContent } from "../ui/card";
 import { PlayerHoverCard } from "./player-hover-card";
 
-export function MatchScorecard({matchData}: {matchData: any}) {
-    
+export function MatchScorecard({ matchData }: { matchData: any }) {
+
     console.log("Match Data :::", matchData);
 
     return (
