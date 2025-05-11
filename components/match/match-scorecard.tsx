@@ -3,9 +3,6 @@ import { Card, CardContent } from "../ui/card";
 import { PlayerHoverCard } from "./player-hover-card";
 
 export function MatchScorecard({ matchData }: { matchData: any }) {
-
-    console.log("Match Data :::", matchData);
-
     return (
         <TabsContent value="scorecard">
             <Card className="shadow-md">

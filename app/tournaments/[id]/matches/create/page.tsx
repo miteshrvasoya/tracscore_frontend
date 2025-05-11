@@ -71,11 +71,6 @@ export default function CreateMatchPage({ params }: { params: { id: string } }) 
 
   const handleCreateMatch = () => {
     // In a real app, you would submit the match data to your API
-    console.log("Match data:", {
-      ...matchData,
-      tournamentId,
-    })
-
     // Redirect to tournament page
     window.location.href = `/tournaments/${tournamentId}`
   }

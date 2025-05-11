@@ -121,8 +121,6 @@ export default function MatchDetailsPage() {
         const tabKey = activeTab as TabKey
         const res = await TAB_APIS[tabKey](matchId);
 
-        console.log("res: ", res);
-
         if (!res || res?.error === true) {
           setTabData((prev: any) => ({ ...prev, [activeTab]: null }));
           ignore = true;
@@ -204,7 +202,7 @@ export default function MatchDetailsPage() {
               <Link href={`/admin/matches/score-update/${matchId}`}>Update Score</Link>
             </Button>
           )}
-          {matchData.status === "Ongoing" && <FullscreenButton matchId={matchId} showText={true} />}
+          {matchData.status === "Live" && <FullscreenButton matchId={matchId} showText={true} />}
         </div>
       </div>
 
@@ -235,14 +233,14 @@ export default function MatchDetailsPage() {
           <TabsTrigger value="scorecard">Scorecard</TabsTrigger>
           <TabsTrigger value="commentary">Commentary</TabsTrigger>
           <TabsTrigger value="partnerships">Partnerships</TabsTrigger>
-          <TabsTrigger value="wagon-wheel">Wagon Wheel</TabsTrigger>
+          {/* <TabsTrigger value="wagon-wheel">Wagon Wheel</TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
           <TabsTrigger value="highlights">Highlights</TabsTrigger>
           <TabsTrigger value="performers">Top Performers</TabsTrigger>
           <TabsTrigger value="insights">Match Insights</TabsTrigger>
           <TabsTrigger value="comparison">Comparison</TabsTrigger>
           <TabsTrigger value="reactions">Fan Zone</TabsTrigger>
-          <TabsTrigger value="fantasy">Fantasy Points</TabsTrigger>
+          <TabsTrigger value="fantasy">Fantasy Points</TabsTrigger> */}
         </TabsList>
 
         <TabsContent value="scorecard">
@@ -268,7 +266,7 @@ export default function MatchDetailsPage() {
             />
           )}
         </TabsContent>
-        <TabsContent value="wagon-wheel">
+        {/* <TabsContent value="wagon-wheel">
           {tabLoading && activeTab === "wagon-wheel" ? (
             <LoaderPage text="Loading wagon wheel..." />
           ) : (
@@ -328,7 +326,7 @@ export default function MatchDetailsPage() {
           ) : (
             <FantasyPoints players={tabData.fantasy} />
           )}
-        </TabsContent>
+        </TabsContent> */}
       </Tabs>
     </div>
   )
