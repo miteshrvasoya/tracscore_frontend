@@ -38,7 +38,7 @@ export const fetchMatches = async (filters = {}) => {
 // Fetch live matches
 export const fetchLiveMatches = async () => {
   try {
-    const matches = await fetchData("/matches", { status: "live" })
+    const matches = await fetchData(`/matches/list/status`, { status: "live" })
     return matches
   } catch (error) {
     console.error("Error fetching live matches:", error)
@@ -50,7 +50,7 @@ export const fetchLiveMatches = async () => {
 // Fetch upcoming matches
 export const fetchUpcomingMatches = async () => {
   try {
-    const matches = await fetchData("/matches", { status: "upcoming" })
+    const matches = await fetchData(`/matches/list/status`, { status: "upcoming" })
     return matches
   } catch (error) {
     console.error("Error fetching upcoming matches:", error)
@@ -62,7 +62,7 @@ export const fetchUpcomingMatches = async () => {
 // Fetch completed matches
 export const fetchCompletedMatches = async () => {
   try {
-    const matches = await fetchData("/matches", { status: "completed" })
+    const matches = await fetchData(`/matches/list/status`, { status: "completed" })
     return matches
   } catch (error) {
     console.error("Error fetching completed matches:", error)

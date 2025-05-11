@@ -75,7 +75,6 @@ export default function Home() {
   const getMatches = async (match_status: string) => {
       try {
         const response = await fetchData(`/matches/list/status?status=${match_status}`);
-        console.log("Live matches response:", response);
 
         if (!response.error) {
           setMatches(response.data) // assuming response = { matches: [...] }

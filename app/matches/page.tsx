@@ -26,17 +26,19 @@ export default function MatchesPage() {
         setLoading(true)
 
         // Initial load of all data types
-        const [allMatches, live, upcoming, completed] = await Promise.all([
-          fetchMatches(),
+        const [live, upcoming, completed] = await Promise.all([
+          // fetchMatches(),
           fetchLiveMatches(),
           fetchUpcomingMatches(),
           fetchCompletedMatches(),
         ])
 
-        setMatches(allMatches)
-        setLiveMatches(live)
-        setUpcomingMatches(upcoming)
-        setCompletedMatches(completed)
+        console.log("All matches loaded:", live, upcoming, completed)
+
+        // setMatches(allMatches)
+        setLiveMatches(live.data)
+        setUpcomingMatches(upcoming.data)
+        setCompletedMatches(completed.data)
         setError(null)
       } catch (err) {
         console.error("Error loading matches data:", err)

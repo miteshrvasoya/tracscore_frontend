@@ -9,8 +9,6 @@ import React, { useState, useMemo } from "react";
 export function MatchCommentory({ matchData }: { matchData: any }) {
     const [commentaryFilter, setCommentaryFilter] = useState("all");
 
-    console.log("Match Commentary Data: ", matchData);
-
     // Example: matchData.commentary is assumed to be an array of commentary items
     const filteredCommentary = useMemo(() => {
         if (!matchData?.commentary) return [];
