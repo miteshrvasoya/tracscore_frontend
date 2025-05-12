@@ -13,12 +13,38 @@ export type Tournament = {
   matches?: number
   matchesCompleted?: number
   description?: string
+  organizer_name?: string
+}
+
+// Helper function to map API response to Tournament type
+const mapApiResponseToTournament = (apiResponse: any): Tournament => {
+  return {
+    id: apiResponse.id,
+    name: apiResponse.name,
+    type: apiResponse.type,
+    startDate: apiResponse.start_date,
+    endDate: apiResponse.end_date,
+    location: apiResponse.location,
+    teams: apiResponse.teams_count,
+    status: apiResponse.status,
+    matches: apiResponse.matches_count,
+    matchesCompleted: apiResponse.matches_completed,
+    description: apiResponse.description,
+    organizer_name: apiResponse.organizer_name,
+  }
 }
 
 // Fetch all tournaments with optional filters
-export const fetchTournaments = async (filters = {}) => {
+export const fetchTournamentsList = async (filters = {}) => {
   try {
-    const tournaments = await fetchData("/tournaments", filters)
+    const response = await fetchData("/tournaments/list/status", {status: filters})
+    
+    if(!response || response.error) {
+      // Return dummy data as fallback
+      return dummyTournaments
+    }
+    
+    const tournaments = response.data.map(mapApiResponseToTournament);
     return tournaments
   } catch (error) {
     console.error("Error fetching tournaments:", error)
@@ -30,7 +56,8 @@ export const fetchTournaments = async (filters = {}) => {
 // Fetch active tournaments
 export const fetchActiveTournaments = async () => {
   try {
-    const tournaments = await fetchData("/tournaments", { status: "active" })
+    const response = await fetchData("/tournaments", { status: "active" })
+    const tournaments = response.map(mapApiResponseToTournament)
     return tournaments
   } catch (error) {
     console.error("Error fetching active tournaments:", error)
@@ -42,7 +69,8 @@ export const fetchActiveTournaments = async () => {
 // Fetch upcoming tournaments
 export const fetchUpcomingTournaments = async () => {
   try {
-    const tournaments = await fetchData("/tournaments", { status: "upcoming" })
+    const response = await fetchData("/tournaments", { status: "upcoming" })
+    const tournaments = response.map(mapApiResponseToTournament)
     return tournaments
   } catch (error) {
     console.error("Error fetching upcoming tournaments:", error)
@@ -54,7 +82,8 @@ export const fetchUpcomingTournaments = async () => {
 // Fetch completed tournaments
 export const fetchCompletedTournaments = async () => {
   try {
-    const tournaments = await fetchData("/tournaments", { status: "completed" })
+    const response = await fetchData("/tournaments", { status: "completed" })
+    const tournaments = response.map(mapApiResponseToTournament)
     return tournaments
   } catch (error) {
     console.error("Error fetching completed tournaments:", error)
@@ -66,8 +95,8 @@ export const fetchCompletedTournaments = async () => {
 // Fetch a single tournament by ID
 export const fetchTournamentById = async (id: string | number) => {
   try {
-    const tournament = await fetchData(`/tournaments/${id}`)
-    return tournament
+    const response = await fetchData(`/tournaments/${id}`)
+    return mapApiResponseToTournament(response)
   } catch (error) {
     console.error(`Error fetching tournament with ID ${id}:`, error)
     // Return dummy tournament as fallback
@@ -89,7 +118,7 @@ export const createTournament = async (tournamentData: Omit<Tournament, "id">) =
 // Update a tournament
 export const updateTournament = async (id: string | number, updateData: Partial<Tournament>) => {
   try {
-    const result = await updateData(`/tournaments/${id}`, updateData)
+    const result = await postData(`/tournaments/${id}`, updateData)
     return result
   } catch (error) {
     console.error(`Error updating tournament with ID ${id}:`, error)

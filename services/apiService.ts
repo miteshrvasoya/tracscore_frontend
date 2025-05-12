@@ -43,6 +43,7 @@ api.interceptors.response.use(
 // API utilities
 export const fetchData = async (url: string, params = {}) => {
   try {
+    console.log('params: ', params);
     const response = await api.get(url, { params })
     return response.data
   } catch (error) {
