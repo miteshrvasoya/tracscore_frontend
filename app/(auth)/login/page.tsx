@@ -37,17 +37,30 @@ export default function LoginPage() {
     try {
       const response = await login(formData.email, formData.password)
 
-      // Show success toast
-      toast({
-        title: "Login Successful",
-        description: "You have been logged in successfully.",
-        variant: "success",
-      })
+      // Check if response is valid
+      if (!response || response.error) {
+        throw new Error("Invalid response from server")
+      } else {
+        // Show success toast
+        toast({
+          title: "Login Successful",
+          description: "You have been logged in successfully.",
+          variant: "default",
+        })
+      }
+
+      // Store user data in local storage
+      localStorage.setItem("user", JSON.stringify(response.data))
+      localStorage.setItem("access_token", response.data.access_token)
+      localStorage.setItem("refresh_token", response.data.refresh_token)
+      localStorage.setItem("role", response.data.role)
+      localStorage.setItem("user_id", response.data.user_id)
 
       // Redirect based on user role
-      if (response.user.role === "admin") {
+      if (response.data.role === "admin") {
         router.push("/admin/dashboard")
       } else {
+        console.log("User role:", response.data.role)
         router.push("/dashboard")
       }
     } catch (error) {

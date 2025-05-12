@@ -27,9 +27,9 @@ export const login = async (email: string, password: string) => {
 }
 
 // Register user
-export const register = async (name: string, email: string, mobile: string, password: string) => {
+export const register = async (first_name: string, last_name: string, email: string, mobile: string, password: string) => {
   try {
-    const response = await postData("/auth/register", { name, email, mobile, password })
+    const response = await postData("/auth/signup", { first_name, last_name, email, mobile, password })
     return response
   } catch (error) {
     console.error("Registration failed:", error)

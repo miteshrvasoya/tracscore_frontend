@@ -18,7 +18,8 @@ export default function RegisterPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
-    name: "",
+    first_name: "",
+    last_name: "",
     email: "",
     mobile: "",
     password: "",
@@ -49,17 +50,27 @@ export default function RegisterPage() {
     setIsLoading(true)
 
     try {
-      await register(formData.name, formData.email, formData.mobile, formData.password)
+      let registerResponse = await register(formData.first_name, formData.last_name, formData.email, formData.mobile, formData.password)
 
       // Show success toast
       toast({
         title: "Registration Successful",
         description: "Your account has been created successfully.",
-        variant: "success",
-      })
+        variant: "default",
+      });
 
-      // Redirect to login page
-      router.push("/login")
+      if (registerResponse.error) {
+        toast({
+          title: "Registration Failed",
+          description: registerResponse.message,
+          variant: "destructive",
+        });
+        return;
+      } else {
+        // Redirect to login page
+        router.push("/login")
+      }
+
     } catch (error) {
       console.error("Registration error:", error)
 
@@ -86,11 +97,22 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
-                id="name"
-                name="name"
-                placeholder="John Doe"
+                id="first_name"
+                name="first_name"
+                placeholder="John"
                 required
-                value={formData.name}
+                value={formData.first_name}
+                onChange={handleInputChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="name">Full Name</Label>
+              <Input
+                id="last_name"
+                name="last_name"
+                placeholder="Doe"
+                required
+                value={formData.last_name}
                 onChange={handleInputChange}
               />
             </div>

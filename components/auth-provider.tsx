@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, use, useContext, useEffect, useState, type ReactNode } from "react"
 import { useRouter, usePathname } from "next/navigation"
 
 type User = {
@@ -49,9 +49,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check if user is logged in from localStorage
     const storedUser = localStorage.getItem("user")
+    console.log('storedUser: ', storedUser);
     if (storedUser) {
       try {
-        const userData = JSON.parse(storedUser) as User
+        const userData = JSON.parse(storedUser) as User;
+
+        console.log("Parsed user data:", userData)
+
+        userData.isLoggedIn = true // Ensure isLoggedIn is set to true
+        // Check if the user is logged in
+        
         setUser(userData)
       } catch (error) {
         console.error("Failed to parse user data:", error)
@@ -67,10 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const isAdminRoute = pathname.startsWith("/admin")
       const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password"
 
+       console.log("isAdminRoute: ", isAdminRoute);
+
       // Check if trying to access private profile without being the correct player
       const isProfileRoute = pathname.startsWith("/profile/")
       const profileId = isProfileRoute ? pathname.split("/profile/")[1] : null
       const isOwnProfileRoute = profileId && user?.isLoggedIn && user.role === "player" && isOwnProfile(profileId)
+
+      console.log("isProfileRoute: ", isProfileRoute);
+
+      console.log("user?.isLoggedIn: ", user?.isLoggedIn);
 
       if (isAdminRoute && (!user?.isLoggedIn || user.role !== "admin")) {
         // Redirect to login if trying to access admin pages without admin rights
@@ -89,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loading, pathname, router])
 
   const login = (userData: User) => {
+    console.log("Logging in user:", userData)
     // Add player ID if not provided
     if (userData.role === "player" && !userData.id) {
       userData.id = userData.name.toLowerCase().replace(/\s+/g, "-")

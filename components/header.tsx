@@ -18,13 +18,14 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { usePathname } from "next/navigation"
 
 export function Header() {
-  const { user, logout, isAuthenticated, isAdmin, isPlayer } = useAuth()
+  const { user, login, logout, isAuthenticated, isAdmin, isPlayer } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
 
   // Force re-render when pathname changes to ensure header updates
   useEffect(() => {
     // This effect runs when pathname changes, ensuring the header updates
+    
   }, [pathname, user?.lastUpdated])
 
   return (
