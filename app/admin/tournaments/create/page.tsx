@@ -308,7 +308,7 @@ export default function CreateTournamentPage() {
       toast({
         title: "Tournament Created",
         description: `${tournamentData.name} has been created successfully.`,
-        variant: "success",
+        variant: "default",
       })
 
       // Redirect to tournaments page or show success message
@@ -351,7 +351,7 @@ export default function CreateTournamentPage() {
     toast({
       title: "Team Added",
       description: `${newTeam.name} has been added to the tournament.`,
-      variant: "success",
+      variant: "default",
     })
   }
 
@@ -367,7 +367,7 @@ export default function CreateTournamentPage() {
     setModalState({
       isTeamModalOpen: false,
       isPlayerModalOpen: true,
-      currentTeamId: teamId,
+      currentTeamId: teamId as any,
       returnToTeamModal: true,
       playerMobileNumber: mobileNumber,
     })
@@ -377,7 +377,7 @@ export default function CreateTournamentPage() {
     toast({
       title: "Player Added",
       description: `${player.name} has been added successfully.`,
-      variant: "success",
+      variant: "default",
     })
 
     // If we need to return to the team modal, reopen it

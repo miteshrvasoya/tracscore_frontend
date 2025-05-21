@@ -73,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Only restrict access to admin pages
       const isAdminRoute = pathname.startsWith("/admin")
       const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password"
+      console.log('isAuthRoute: ', isAuthRoute);
 
        console.log("isAdminRoute: ", isAdminRoute);
 
@@ -85,10 +86,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       console.log("user?.isLoggedIn: ", user?.isLoggedIn);
 
+      console.log('user: ', user);
+      console.log('user.role: ', user?.role);
       if (isAdminRoute && (!user?.isLoggedIn || user.role !== "admin")) {
         // Redirect to login if trying to access admin pages without admin rights
+        console.log("Redirecting to login from admin route")
         router.push("/login")
       } else if (user?.isLoggedIn && isAuthRoute) {
+        console.log("Redirecting to dashboard or profile from auth route")
         // Redirect based on role if already logged in and trying to access auth pages
         if (user.role === "admin") {
           router.push("/admin/dashboard")

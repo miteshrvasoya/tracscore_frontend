@@ -49,12 +49,17 @@ export default function LoginPage() {
         })
       }
 
+      response.data.isLoggedIn = true // Ensure isLoggedIn is set to true
+
       // Store user data in local storage
-      localStorage.setItem("user", JSON.stringify(response.data))
+      localStorage.setItem("user", JSON.stringify(response.data[0]))
+
       localStorage.setItem("access_token", response.data.access_token)
       localStorage.setItem("refresh_token", response.data.refresh_token)
       localStorage.setItem("role", response.data.role)
       localStorage.setItem("user_id", response.data.user_id)
+
+      location.reload();
 
       // Redirect based on user role
       if (response.data.role === "admin") {
