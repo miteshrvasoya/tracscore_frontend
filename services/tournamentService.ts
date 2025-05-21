@@ -38,11 +38,15 @@ const mapApiResponseToTournament = (apiResponse: any): Tournament => {
 export const fetchTournamentsList = async (filters = {}) => {
   try {
     const response = await fetchData("/tournaments/list/status", {status: filters})
+    console.log('response: ', response);
     
-    if(!response || response.error) {
+    if(!response || response.error || Object.keys(response.data).length === 0) {
+      // console.error("No tournaments found or error in response:", response)
       // Return dummy data as fallback
       return dummyTournaments
     }
+
+    console.log("Fetched tournaments:", response.data);
     
     const tournaments = response.data.map(mapApiResponseToTournament);
     return tournaments
