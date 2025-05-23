@@ -21,9 +21,10 @@ import { mockGrounds } from "@/mock/ground-data"
 import { PlayerFormModal } from "@/components/player/player-form-modal"
 import { BreadcrumbNavigation } from "@/components/breadcrumb-navigation"
 import { ProgressTracker } from "@/components/progress-tracker"
+import { createTournament } from "@/services/tournamentService"
 
 export default function CreateTournamentPage() {
-  const router = useRouter()
+  // const router = useRouter()
   const [step, setStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [modalState, setModalState] = useState({
@@ -57,9 +58,10 @@ export default function CreateTournamentPage() {
     restDays: "1",
   })
 
-  const [selectedTeams, setSelectedTeams] = useState<string[]>([])
-  const [generatedFixtures, setGeneratedFixtures] = useState<any[]>([])
-  const [isGeneratingFixtures, setIsGeneratingFixtures] = useState(false)
+  /**
+   * Prepare the payload for createTournament API.
+   * This includes all tournament details, selected teams, fixtures, and settings.
+   */
 
   // Mock data for teams
   const [availableTeams, setAvailableTeams] = useState([
@@ -74,6 +76,36 @@ export default function CreateTournamentPage() {
     { id: "ban", name: "Bangladesh", code: "BAN" },
     { id: "afg", name: "Afghanistan", code: "AFG" },
   ])
+
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([])
+  const [generatedFixtures, setGeneratedFixtures] = useState<any[]>([])
+  const [isGeneratingFixtures, setIsGeneratingFixtures] = useState(false)
+  
+  const buildTournamentPayload = {
+      name: tournamentData.name,
+      type: tournamentData.type,
+      start_date: tournamentData.startDate,
+      end_date: tournamentData.endDate,
+      location: tournamentData.location,
+      description: tournamentData.description,
+      format: tournamentData.format,
+      points_for_win: tournamentData.pointsForWin,
+      points_for_draw: tournamentData.pointsForDraw,
+      points_for_loss: tournamentData.pointsForLoss,
+      points_for_no_result: tournamentData.pointsForNoResult,
+      teams: selectedTeams.map((id) => availableTeams.find((team) => team.id === id)),
+      matches: generatedFixtures,
+      rules: tournamentData.rules,
+      prizes: tournamentData.prizes,
+      max_teams: tournamentData.maxTeams,
+      registration_open: tournamentData.registrationOpen,
+      public_registration: tournamentData.publicRegistration,
+      require_approval: tournamentData.requireApproval,
+      matches_per_day: tournamentData.matchesPerDay,
+      rest_days: tournamentData.restDays,
+      status: "Upcoming",
+      organizer_name: "", // Set if you have organizer info
+    }
 
   // Mock data for venues
   const venues = mockGrounds.map((ground) => ({
@@ -294,15 +326,16 @@ export default function CreateTournamentPage() {
     try {
       setIsSubmitting(true)
 
-      // In a real app, you would submit the tournament data to your API
-      // Simulating API call with a timeout
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      // Prepare the tournament data for API
+      // const payload = {
+      //   ...tournamentData,
+      //   teams: selectedTeams.map((id) => availableTeams.find((team) => team.id === id)),
+      //   matches: generatedFixtures,
+      // }
 
-      console.log("Tournament data:", {
-        ...tournamentData,
-        teams: selectedTeams.map((id) => availableTeams.find((team) => team.id === id)),
-        fixtures: generatedFixtures,
-      })
+      // Call the API to create the tournament
+      console.log('buildTournamentPayload: ', buildTournamentPayload);
+      await createTournament({ ...buildTournamentPayload } as any)
 
       // Show success toast
       toast({
@@ -311,8 +344,8 @@ export default function CreateTournamentPage() {
         variant: "default",
       })
 
-      // Redirect to tournaments page or show success message
-      router.push("/admin/tournaments")
+      // Redirect to tournaments page
+      // router.push("/admin/tournaments")
     } catch (error) {
       console.error("Error creating tournament:", error)
 
@@ -883,7 +916,7 @@ export default function CreateTournamentPage() {
               <div className="border rounded-md p-4">
                 <h3 className="text-lg font-medium mb-4">Generated Fixtures</h3>
                 <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
-                  {generatedFixtures.map((fixture, index) => (
+                  {generatedFixtures.map((fixture) => (
                     <div
                       key={fixture.id}
                       className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border rounded-md"

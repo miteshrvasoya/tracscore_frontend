@@ -5,8 +5,8 @@ export type Tournament = {
   id: string | number
   name: string
   type: string
-  startDate: string
-  endDate: string
+  start_date: string
+  end_date: string
   location: string
   teams: number
   status: string
@@ -22,8 +22,8 @@ const mapApiResponseToTournament = (apiResponse: any): Tournament => {
     id: apiResponse.id,
     name: apiResponse.name,
     type: apiResponse.type,
-    startDate: apiResponse.start_date,
-    endDate: apiResponse.end_date,
+    start_date: apiResponse.start_date,
+    end_date: apiResponse.end_date,
     location: apiResponse.location,
     teams: apiResponse.teams_count,
     status: apiResponse.status,
@@ -110,8 +110,12 @@ export const fetchTournamentById = async (id: string | number) => {
 
 // Create a new tournament
 export const createTournament = async (tournamentData: Omit<Tournament, "id">) => {
+  console.log('tournamentData: ', tournamentData);
   try {
-    const result = await postData("/tournaments", tournamentData)
+
+    console.log("Creating tournament with data:", tournamentData)
+
+    const result = await postData("/tournaments/add", tournamentData)
     return result
   } catch (error) {
     console.error("Error creating tournament:", error)

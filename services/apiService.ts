@@ -8,15 +8,48 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 })
-
-// Request interceptor - can be used to add auth tokens
+/**
+ * Request interceptor - add auth tokens and user data to payload
+ */
 api.interceptors.request.use(
   (config) => {
-    // Get token from localStorage or elsewhere
+    // Get token and user_id from localStorage or elsewhere
     const token = localStorage.getItem("token")
+    const userId = localStorage.getItem("user_id")
+    const userData = localStorage.getItem("user")
+    const otherData = localStorage.getItem("other_data") // adjust as needed
+
+    let userDataParsed = userData ? JSON.parse(userData) : null;
+
+    // Add Authorization header if token exists
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+
+    // For POST, PUT, PATCH requests, inject user_id and other data into payload
+    if (
+      config.method &&
+      ["post", "put", "patch"].includes(config.method.toLowerCase())
+    ) {
+      if (typeof config.data === "object" && config.data !== null) {
+        config.data = {
+          ...config.data,
+          user_id: userId,
+          player_id: userDataParsed?.player_id,
+          other_data: otherData,
+        }
+      }
+    }
+
+    // For GET requests, inject user_id and other data into params
+    if (config.method && config.method.toLowerCase() === "get") {
+      config.params = {
+        ...config.params,
+        user_id: userId,
+        other_data: otherData,
+      }
+    }
+
     return config
   },
   (error) => {
