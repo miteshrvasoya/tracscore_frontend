@@ -118,85 +118,82 @@ export default function TournamentManagementPage() {
   )
 
   return (
-    <div className="container py-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Tournament Management</h1>
-        <Button className="bg-cricket-green-600 hover:bg-cricket-green-700" asChild>
+    <div className="space-y-8 pb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight mb-2 uppercase italic">Tournaments</h1>
+          <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px]">Registry and scheduling</p>
+        </div>
+        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl px-6 py-6 shadow-lg shadow-primary/20 transition-all hover:scale-105" asChild>
           <Link href="/admin/tournaments/create">
-            <Plus className="mr-2 h-4 w-4" /> Create Tournament
+            <Plus className="mr-2 h-5 w-5" /> Create New League
           </Link>
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="flex flex-col md:flex-row items-center gap-4 bg-card/30 backdrop-blur-md p-4 rounded-3xl border border-border/50">
+        <div className="relative flex-1 group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <Input
             type="search"
-            placeholder="Search tournaments..."
-            className="pl-8"
+            placeholder="Quick search tournaments..."
+            className="pl-12 bg-secondary/50 border-border/50 rounded-2xl h-12 focus:ring-1 focus:ring-primary/20 transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              Filter <ChevronDown className="ml-2 h-4 w-4" />
+            <Button variant="outline" className="h-12 px-6 rounded-2xl border-border/50 font-bold hover:bg-secondary">
+              Filter Options <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+          <DropdownMenuContent className="rounded-2xl p-2 min-w-[200px]">
+            <DropdownMenuLabel className="font-bold text-[10px] uppercase tracking-widest px-3 py-2">Status</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>All Tournaments</DropdownMenuItem>
-            <DropdownMenuItem>Active Tournaments</DropdownMenuItem>
-            <DropdownMenuItem>Upcoming Tournaments</DropdownMenuItem>
-            <DropdownMenuItem>Completed Tournaments</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>Tournament Type</DropdownMenuLabel>
-            <DropdownMenuItem>ODI</DropdownMenuItem>
-            <DropdownMenuItem>T20</DropdownMenuItem>
-            <DropdownMenuItem>Test</DropdownMenuItem>
+            <DropdownMenuItem className="rounded-xl px-3 py-2">All Tournaments</DropdownMenuItem>
+            <DropdownMenuItem className="rounded-xl px-3 py-2">Active</DropdownMenuItem>
+            <DropdownMenuItem className="rounded-xl px-3 py-2">Upcoming</DropdownMenuItem>
+            <DropdownMenuItem className="rounded-xl px-3 py-2">Completed</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="all">All Tournaments</TabsTrigger>
-          <TabsTrigger value="active">
+        <TabsList className="bg-secondary/50 p-1 rounded-2xl mb-8 flex-wrap h-auto">
+          <TabsTrigger value="all" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-card data-[state=active]:shadow-sm">All Leagues</TabsTrigger>
+          <TabsTrigger value="active" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-card data-[state=active]:shadow-sm">
             Active
-            <Badge className="ml-2 bg-green-500">{tournaments.filter((t) => t.status === "Active").length}</Badge>
+            <Badge className="ml-2 bg-emerald-500/20 text-emerald-500 border-emerald-500/20">{tournaments.filter((t) => t.status === "Active").length}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="upcoming">
+          <TabsTrigger value="upcoming" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-card data-[state=active]:shadow-sm">
             Upcoming
-            <Badge className="ml-2">{tournaments.filter((t) => t.status === "Upcoming").length}</Badge>
+            <Badge className="ml-2 bg-blue-500/20 text-blue-500 border-blue-500/20">{tournaments.filter((t) => t.status === "Upcoming").length}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="completed">
-            Completed
-            <Badge className="ml-2 bg-gray-500">{tournaments.filter((t) => t.status === "Completed").length}</Badge>
+          <TabsTrigger value="completed" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-card data-[state=active]:shadow-sm">
+            Historical
+            <Badge className="ml-2 bg-slate-500/20 text-slate-500 border-slate-500/20">{tournaments.filter((t) => t.status === "Completed").length}</Badge>
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="all">
-          <Card>
-            <CardHeader>
-              <CardTitle>All Tournaments</CardTitle>
+        <TabsContent value="all" className="focus-visible:outline-none">
+          <Card className="border-border/50 bg-card/30 backdrop-blur-md rounded-3xl overflow-hidden shadow-xl shadow-black/5">
+            <CardHeader className="p-8 pb-0">
+              <CardTitle className="text-xl font-black italic tracking-tighter uppercase">Comprehensive Registry</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-8">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Dates</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Teams</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Progress</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                  <TableRow className="border-border/50 hover:bg-transparent">
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12">Name</TableHead>
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12">Format</TableHead>
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12">Timeline</TableHead>
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12">Status</TableHead>
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12">Progress</TableHead>
+                    <TableHead className="uppercase font-bold text-[10px] tracking-widest text-muted-foreground h-12 text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
+
                 <TableBody>
                   {filteredTournaments.map((tournament) => (
                     <TableRow key={tournament.id}>

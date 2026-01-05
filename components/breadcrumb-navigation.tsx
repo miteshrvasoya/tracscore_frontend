@@ -8,10 +8,10 @@ interface BreadcrumbItem {
 }
 
 interface BreadcrumbNavigationProps {
-  items: BreadcrumbItem[]
+  items?: BreadcrumbItem[]
 }
 
-export function BreadcrumbNavigation({ items }: BreadcrumbNavigationProps) {
+export function BreadcrumbNavigation({ items = [] }: BreadcrumbNavigationProps) {
   return (
     <nav className="flex items-center text-sm text-muted-foreground mb-4">
       <Link href="/dashboard" className="flex items-center hover:text-foreground transition-colors">
